@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { text-align: center; }
+        body { padding: 40px; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        h2 { color: white; }
+        h2 { text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        #display { font-size: 3rem; }
+        #display { font-weight: 800; }
+        #display { color: #fffae6; }
+        #display { margin: 25px 0; }
+        #display { font-variant-numeric: tabular-nums; }
+        #display { letter-spacing: -1px; }
+        button { padding: 12px 24px; }
+        button { margin: 8px; }
+        button { border: none; }
+        button { border-radius: 50px; }
+        button { cursor: pointer; }
+        button { font-weight: bold; }
+        button { transition: all 0.2s ease; }
+        button:active { transform: scale(0.97); }
+        #start { background: #2ecc71; color: white; box-shadow: 0 4px 8px rgba(46, 204, 113, 0.3); }
+        #start:hover { background: #27ae60; }
+        #stop { background: #e74c3c; color: white; box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3); }
+        #stop:hover { background: #c0392b; }
+        #reset { background: #3498db; color: white; box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3); }
+        #reset:hover { background: #2980b9; }
+        #laps { margin-top: 30px; }
+        #laps { text-align: center; }
+        #laps { max-width: 360px; }
+        #laps { margin-left: auto; }
+        #laps { margin-right: auto; }
+        .lap { background: rgba(255,255,255,0.15); }
+        .lap { backdrop-filter: blur(5px); }
+        .lap { padding: 10px; }
+        .lap { margin: 6px 0; }
+        .lap { border-radius: 8px; }
+        .lap { font-size: 0.95rem; }
+        .lap { color: white; }
+        .container { background: rgba(255,255,255,0.1); }
+        .container { padding: 30px; }
+        .container { border-radius: 20px; }
+        .container { display: inline-block; }
+        .container { backdrop-filter: blur(10px); }
+        .container { box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>⏱️ Stop Clock</h2>
+        <div id="display">00:00:00</div>
+        <button id="start" onclick="start()">Start</button>
+        <button id="stop" onclick="stop()" disabled>Stop</button>
+        <button id="reset" onclick="reset()">Reset</button>
+        <div id="laps"></div>
+    </div>
+
+    <script>
+        let timer; let ms = 0; let isRunning = false; let lapCount = 0;
+        function start() { if (!isRunning) { isRunning = true; toggleButtons(); timer = setInterval(run, 10); } }
+        function stop() { isRunning = false; toggleButtons(); clearInterval(timer); }
+        function reset() { stop(); ms = 0; lapCount = 0; updateDisplay(); document.getElementById('laps').innerHTML = ''; }
+        function toggleButtons() { document.getElementById('start').disabled = isRunning; document.getElementById('stop').disabled = !isRunning; }
+        function run() { ms++; updateDisplay(); }
+        function updateDisplay() { 
+            let m = Math.floor(ms / 6000) % 60, s = Math.floor(ms / 100) % 60, cs = ms % 100;
+            document.getElementById('display').innerText = `${pad(m)}:${pad(s)}:${pad(cs)}`;
+        }
+        function pad(n) { return n < 10 ? '0' + n : n; }
+        document.addEventListener('keydown', e => { 
+            if (e.code === 'Space') { isRunning ? stop() : start(); e.preventDefault(); }
+            if (e.code === 'KeyL') { if (isRunning) { lapCount++; document.getElementById('laps').innerHTML += `<div class="lap">Lap ${lapCount}: ${document.getElementById('display').innerText}</div>`; } }
+        });
+    </script>
+</body>
+</html>
